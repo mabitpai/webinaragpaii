@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Hadir AGPAII Lumajang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+    :root { --primary: #059669; --secondary: #fbbf24; --accent: #10b981; --dark: #064e3b; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: linear-gradient(135deg, #f0fdf4 0%, #e1f3f1 100%); min-height: 100vh; color: #1e293b; }
+    .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05); }
+    .kemenag-gradient { background: linear-gradient(135deg, #065f46 0%, #10b981 100%); }
+    .marquee-container { background: var(--dark); color: var(--secondary); padding: 8px 0; overflow: hidden; white-space: nowrap; font-weight: 700; font-size: 0.75rem; border-bottom: 3px solid var(--secondary); }
+    .marquee-text { display: inline-block; padding-left: 100%; animation: marquee 25s linear infinite; }
+    @keyframes marquee { 0% { transform: translate(0, 0); } 100% { transform: translate(-100%, 0); } }
+    .tab-btn.btn-active { color: var(--primary); font-weight: 800; background: rgba(16, 185, 129, 0.08); border-radius: 12px; }
+    .form-input { transition: all 0.3s ease; border: 2px solid #e2e8f0; }
+    .form-input:focus { border-color: var(--primary); background: #fff; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(16, 185, 129, 0.1); }
+    .float-anim { animation: floating 3s ease-in-out infinite; }
+    @keyframes floating { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    #qrcode img { margin: auto; }
+    
+    /* Perbaikan Visual Tombol Admin */
+    .session-btn { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); filter: grayscale(40%); opacity: 0.7; border: 4px solid transparent; }
+    .btn-is-active { 
+      filter: grayscale(0%) !important; 
+      opacity: 1 !important; 
+      border-color: var(--secondary) !important;
+      transform: scale(1.03);
+      box-shadow: 0 10px 25px rgba(5, 150, 105, 0.3);
+      position: relative;
+    }
+    .btn-is-active::before {
+      content: 'SESI AKTIF';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--secondary);
+      color: var(--dark);
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 12px;
+      border-radius: 20px;
+      border: 2px solid white;
+      z-index: 20;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <div class="marquee-container shadow-md fixed top-0 w-full z-50">
+    <div class="marquee-text uppercase">
+      DEWAN PIMPINAN DAERAH ASOSIASI GURU PENDIDIKAN AGAMA ISLAM INDONESIA (AGPAII) KABUPATEN LUMAJANG — "Menguatkan Peran GPAI Dalam Upaya Meningkatkan Pendidikan Bermutu Untuk Semua" — SILAKAN ISI DAFTAR HADIR SESUAI JADWAL SESI —
+    </div>
+  </div>
+
+  <header class="mt-12 mb-6 px-4">
+    <div class="max-w-4xl mx-auto glass-card rounded-[2rem] p-4 md:p-6 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6 overflow-hidden relative">
+      <div class="flex items-center gap-3 z-10">
+        <div class="bg-white p-1.5 rounded-xl shadow-sm border border-emerald-50">
+          <img src="https://i.postimg.cc/NfwhQMQX/logo-agpaii.jpg" alt="Logo AGPAII" class="h-10 md:h-14 w-auto float-anim">
+        </div>
+        <div class="text-left">
+          <p class="text-[8px] md:text-[10px] font-bold text-emerald-600 tracking-widest uppercase opacity-70">DPD AGPAII</p>
+          <h2 class="text-[10px] md:text-base font-black text-emerald-900 leading-tight uppercase tracking-tight">KAB. LUMAJANG</h2>
+        </div>
+      </div>
+      <div class="flex-1 kemenag-gradient p-3 md:p-5 rounded-[1.2rem] text-white border-l-4 border-yellow-400">
+        <h1 class="text-[10px] md:text-sm font-bold italic leading-relaxed text-shadow-strong text-center">
+          "Menguatkan Peran GPAI Dalam Upaya Meningkatkan Pendidikan Bermutu Untuk Semua"
+        </h1>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 w-full flex-grow mb-10">
+    <div id="main-tabs" class="glass-card p-2 rounded-2xl mb-4 shadow-sm flex gap-2">
+      <button onclick="showSection('form')" id="tab-form" class="tab-btn flex-1 py-3 text-[10px] font-bold uppercase tracking-widest btn-active">DAFTAR HADIR</button>
+      <button onclick="showSection('recap')" id="tab-recap" class="tab-btn flex-1 py-3 text-[10px] font-bold uppercase tracking-widest text-gray-400">REKAP DATA</button>
+      <button onclick="showSection('admin')" id="tab-admin" class="tab-btn flex-1 py-3 text-[10px] font-bold uppercase tracking-widest text-gray-400">ADMIN</button>
+    </div>
+
+    <!-- Section: DAFTAR HADIR -->
+    <section id="sec-form" class="glass-card p-6 md:p-10 rounded-[2rem] animate__animated animate__fadeIn">
+      <div id="status-badge" class="mb-8 p-4 rounded-2xl text-center font-black text-[10px] md:text-xs tracking-[0.2em] shadow-inner border-2 border-dashed transition-all duration-500 uppercase">MENYIAPKAN DATA...</div>
+      <form id="attendanceForm" onsubmit="submitForm(event)" class="space-y-6">
+        <div>
+          <label class="block text-[10px] font-black text-emerald-800 uppercase mb-2 ml-1 tracking-widest opacity-70">Nama Lengkap & Gelar</label>
+          <input type="text" name="nama" required style="text-transform: uppercase;" class="form-input text-base font-bold rounded-2xl p-4 w-full" placeholder="CONTOH: AHMAD SUBAGJO, S.AG., M.PD.I">
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div><label class="label-text font-bold text-[10px] uppercase text-emerald-800 tracking-widest">WhatsApp</label><input type="tel" name="whatsapp" required class="form-input rounded-2xl p-4 w-full" placeholder="08xxx"></div>
+          <div><label class="label-text font-bold text-[10px] uppercase text-emerald-800 tracking-widest">NIP / NIK</label><input type="text" name="idNumber" required class="form-input rounded-2xl p-4 w-full"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div><label class="label-text font-bold text-[10px] uppercase text-emerald-800 tracking-widest">Jenjang</label><select name="jenjang" required class="form-input rounded-2xl p-4 w-full bg-white"><option value="">-- Pilih --</option><option value="TK">TK</option><option value="SD">SD</option><option value="SMP">SMP</option><option value="SMA/SMK">SMA/SMK</option></select></div>
+          <div><label class="label-text font-bold text-[10px] uppercase text-emerald-800 tracking-widest">Asal Sekolah</label><input type="text" name="sekolah" required class="form-input rounded-2xl p-4 w-full"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div><label class="label-text font-bold text-[10px] uppercase text-emerald-800 tracking-widest">Pemateri</label><select name="pemateri" required class="form-input rounded-2xl p-4 w-full bg-white"><option value="">-- Pilih --</option><option value="Jauhari Alafi, S.Ag., MA.">Jauhari Alafi, S.Ag., MA.</option><option value="Ali Fauzi, S.Ag., MA.">Ali Fauzi, S.Ag., MA.</option><option value="Hj. Safitri, S.Ag., MA.">Hj. Safitri, S.Ag., MA.</option><option value="Agus Salim, S.Ag., M.Pd.I">Agus Salim, S.Ag., M.Pd.I</option></select></div>
+          <div><label class="label-text font-bold text-[10px] uppercase text-emerald-800 tracking-widest">Materi</label><select name="materi" required class="form-input rounded-2xl p-4 w-full bg-white"><option value="">-- Pilih --</option><option value="Profesional 1">Profesional 1</option><option value="Profesional 2">Profesional 2</option><option value="Profesional 3">Profesional 3</option><option value="TBTQ">TBTQ</option></select></div>
+        </div>
+        <button type="submit" id="btn-submit" class="w-full bg-emerald-600 text-white py-5 rounded-2xl font-black uppercase tracking-[0.2em] hover:bg-emerald-700 transition-all border-b-4 border-emerald-900 shadow-lg disabled:opacity-50">KIRIM DAFTAR HADIR</button>
+      </form>
+    </section>
+
+    <!-- Section: SUCCESS -->
+    <section id="sec-success" class="hidden glass-card p-10 rounded-[2rem] text-center animate__animated animate__zoomIn">
+      <div class="mb-6 inline-flex p-6 bg-emerald-100 rounded-full text-emerald-600 shadow-inner"><i class="fas fa-check-circle fa-4x"></i></div>
+      <h2 class="text-2xl font-black text-emerald-900 mb-2">Berhasil Terkirim!</h2>
+      <div id="qrcode" class="my-6 p-4 bg-white rounded-2xl shadow-sm inline-block border-2 border-emerald-50"></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+        <button onclick="downloadPDF()" class="bg-emerald-600 text-white py-4 rounded-2xl font-black uppercase hover:bg-emerald-700 shadow-lg flex items-center justify-center gap-2"><i class="fas fa-file-pdf"></i> UNDUH BUKTI PDF</button>
+        <button onclick="location.reload()" class="bg-slate-100 text-gray-600 py-4 rounded-2xl font-black">ISI KEMBALI</button>
+      </div>
+    </section>
+
+    <!-- Section: RECAP DATA -->
+    <section id="sec-recap" class="hidden glass-card p-6 md:p-10 rounded-[2rem] animate__animated animate__fadeIn">
+      <div class="grid grid-cols-2 gap-4 mb-8">
+        <div class="bg-emerald-600 p-6 rounded-3xl text-white shadow-lg text-center"><p class="text-[10px] font-bold uppercase opacity-80">Total Peserta</p><h3 id="total-count" class="text-4xl font-black">0</h3></div>
+        <div class="bg-amber-500 p-6 rounded-3xl text-white shadow-lg text-center"><p class="text-[10px] font-bold uppercase opacity-80">Dominan</p><h3 id="dominant-level" class="text-lg md:text-xl font-black uppercase tracking-tighter">-</h3></div>
+      </div>
+      <div class="mb-10 bg-white p-6 rounded-[2rem] shadow-inner h-64 border border-emerald-50"><canvas id="jenjangChart"></canvas></div>
+      <div class="overflow-hidden rounded-2xl border border-gray-100"><table class="w-full text-left text-xs md:text-sm"><thead class="bg-emerald-800 text-white font-bold uppercase tracking-widest"><tr><th class="px-5 py-4">Waktu</th><th class="px-5 py-4">Nama</th><th class="px-5 py-4">Sekolah</th></tr></thead><tbody id="table-body" class="divide-y divide-gray-50"></tbody></table></div>
+    </section>
+
+    <!-- Section: ADMIN -->
+    <section id="sec-admin" class="hidden glass-card p-8 md:p-12 rounded-[2rem] border-t-8 border-red-500 animate__animated animate__fadeIn">
+      <div id="admin-login-area" class="max-w-md mx-auto text-center py-6">
+        <div class="mb-6 inline-flex p-4 bg-red-50 rounded-full text-red-500 border border-red-100 shadow-sm"><i class="fas fa-user-shield fa-3x"></i></div>
+        <h3 class="font-black text-gray-800 uppercase tracking-widest mb-6">OTORITAS ADMIN</h3>
+        <div class="relative mb-4">
+          <input type="password" id="admin-password" placeholder="PASSWORD ADMIN" class="form-input rounded-2xl p-5 w-full text-center text-xl font-black tracking-[0.3em]">
+          <button onclick="togglePassword()" type="button" class="absolute right-6 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500 transition-colors">
+            <i id="eye-icon" class="fas fa-eye"></i>
+          </button>
+        </div>
+        <p id="admin-error-hint" class="text-red-600 text-[10px] font-bold uppercase mb-4 hidden"></p>
+        <button onclick="loginAdmin()" id="btn-admin-login" class="w-full bg-red-600 text-white py-5 rounded-2xl font-black hover:bg-red-700 shadow-xl border-b-4 border-red-900 uppercase flex items-center justify-center gap-3 transition-all">
+          <span id="login-text">MASUK PANEL</span>
+          <div id="login-spinner" class="hidden h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+        </button>
+      </div>
+
+      <!-- Admin Control Panel -->
+      <div id="admin-control-area" class="hidden space-y-8 animate__animated animate__fadeIn">
+        <div class="bg-gradient-to-r from-emerald-900 to-emerald-700 p-6 rounded-3xl shadow-xl border-b-4 border-yellow-500 relative overflow-hidden">
+          <div class="absolute right-0 top-0 opacity-10 p-4"><i class="fas fa-signal fa-5x"></i></div>
+          <p class="text-[10px] font-black text-yellow-400 uppercase tracking-widest mb-1">Status Sesi Saat Ini:</p>
+          <h4 id="admin-current-session-display" class="text-white text-2xl font-black uppercase tracking-tighter italic">MEMUAT...</h4>
+          <div class="flex items-center gap-2 mt-3">
+             <span class="h-2 w-2 bg-emerald-400 rounded-full animate-ping"></span>
+             <span class="text-emerald-100 text-[10px] font-bold uppercase tracking-wider">Sistem Berjalan Normal</span>
+          </div>
+          <button onclick="logoutAdmin()" class="absolute top-4 right-4 bg-white/10 hover:bg-white/20 text-white p-2 rounded-xl transition-all"><i class="fas fa-sign-out-alt"></i></button>
+        </div>
+        
+        <div class="bg-white p-6 rounded-3xl space-y-6 shadow-sm border border-slate-100">
+          <p class="text-[10px] font-bold text-gray-400 uppercase text-center tracking-[0.2em]">Klik tombol di bawah untuk mengaktifkan sesi:</p>
+          <div class="grid grid-cols-1 gap-6 mt-4">
+            <button id="btn-sesi-pagi" onclick="updateSesiSimple('Sesi 1 (Pagi)')" class="session-btn w-full bg-emerald-500 text-white py-5 rounded-2xl font-black uppercase tracking-widest flex items-center justify-center gap-3 shadow-md">
+              <i class="fas fa-sun"></i> <span>SESI 1 (PAGI)</span> <i class="fas fa-check-circle check-icon hidden"></i>
+            </button>
+            
+            <button id="btn-sesi-siang" onclick="updateSesiSimple('Sesi 2 (Siang)')" class="session-btn w-full bg-blue-500 text-white py-5 rounded-2xl font-black uppercase tracking-widest flex items-center justify-center gap-3 shadow-md">
+              <i class="fas fa-cloud-sun"></i> <span>SESI 2 (SIANG)</span> <i class="fas fa-check-circle check-icon hidden"></i>
+            </button>
+            
+            <button id="btn-sesi-tutup" onclick="updateSesiSimple('DAFTAR HADIR BELUM DIBUKA')" class="session-btn w-full bg-slate-700 text-white py-5 rounded-2xl font-black uppercase tracking-widest flex items-center justify-center gap-3 shadow-md">
+              <i class="fas fa-lock"></i> <span>TUTUP DAFTAR HADIR</span> <i class="fas fa-check-circle check-icon hidden"></i>
+            </button>
+          </div>
+        </div>
+        
+        <div id="admin-notif" class="text-center font-bold text-[10px] p-4 rounded-2xl transition-all shadow-inner"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="py-8 text-center mt-auto"><p class="text-[9px] font-black text-emerald-900 uppercase tracking-[0.5em] opacity-60">TIM IT AGPAII LUMAJANG @2026</p></footer>
+
+  <div id="loader" class="fixed inset-0 bg-emerald-950/80 hidden items-center justify-center z-[100] backdrop-blur-md">
+    <div class="text-center"><div class="w-20 h-20 border-8 border-t-yellow-400 rounded-full animate-spin mx-auto mb-4"></div><p class="text-white font-black text-[10px] tracking-widest animate-pulse uppercase">PROSES...</p></div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwzmt3tQKViVVhqg_0-4gttzzPXFu5M-8HDEE3ULnrjm2iiTT9oX9ahsi9O_4y3JT_3pQ/exec";
+
+    let chartInstance = null;
+    let savedAdminPassword = '';
+    let lastSubmissionData = null;
+
+    window.onload = () => { refreshStatus(); loadRecap(); };
+
+    function togglePassword() {
+      const input = document.getElementById('admin-password');
+      const icon = document.getElementById('eye-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    }
+
+    async function apiRequest(action, payload = null, method = 'GET') {
+      if (!API_URL || API_URL.includes("URL_GOOGLE_")) return { error: "API URL tidak ditemukan." };
+      let url = API_URL;
+      const options = { 
+        method: 'POST', mode: 'cors', redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' } 
+      };
+      if (method === 'GET') {
+        const sep = url.includes('?') ? '&' : '?';
+        url += `${sep}action=${action}`;
+        options.method = 'GET';
+        delete options.body; delete options.headers;
+      } else {
+        options.body = JSON.stringify({ action, ...payload });
+      }
+      try {
+        const response = await fetch(url, options);
+        if (!response.ok) throw new Error("Server error: " + response.status);
+        return await response.json();
+      } catch (err) {
+        return { error: "Koneksi Gagal." };
+      }
+    }
+
+    async function refreshStatus() {
+      const status = await apiRequest('status');
+      if (!status || status.error) return;
+      
+      const badge = document.getElementById('status-badge');
+      const btn = document.getElementById('btn-submit');
+      const fields = document.getElementById('attendanceForm').querySelectorAll('input, select');
+      
+      // Update Public View
+      if (status.session.includes('BELUM DIBUKA')) {
+        badge.className = "mb-8 p-4 rounded-xl text-center font-black text-[10px] bg-red-50 text-red-700 border-2 border-red-100 shadow-inner uppercase";
+        badge.innerText = "DAFTAR HADIR BELUM DIBUKA";
+        btn.disabled = true; fields.forEach(el => el.disabled = true);
+      } else {
+        badge.className = "mb-8 p-4 rounded-xl text-center font-black text-[10px] bg-emerald-50 text-emerald-700 border-2 border-emerald-50 shadow-inner uppercase";
+        badge.innerText = "SESI AKTIF: " + status.session;
+        btn.disabled = false; fields.forEach(el => el.disabled = false);
+      }
+
+      // Update Admin Control UI
+      updateAdminControlUI(status.session);
+
+      updateChart(status.stats || {});
+      document.getElementById('total-count').innerText = status.total || 0;
+      let max = 0, dominant = '-';
+      for(let k in status.stats) if(status.stats[k] > max) { max = status.stats[k]; dominant = k; }
+      document.getElementById('dominant-level').innerText = dominant;
+    }
+
+    function updateAdminControlUI(currentSession) {
+      const display = document.getElementById('admin-current-session-display');
+      if (display) display.innerText = currentSession;
+
+      const buttonsMap = {
+        'Sesi 1 (Pagi)': 'btn-sesi-pagi',
+        'Sesi 2 (Siang)': 'btn-sesi-siang',
+        'DAFTAR HADIR BELUM DIBUKA': 'btn-sesi-tutup'
+      };
+
+      // Reset semua tombol ke tampilan default (redup)
+      Object.values(buttonsMap).forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.classList.remove('btn-is-active');
+          const icon = btn.querySelector('.check-icon');
+          if (icon) icon.classList.add('hidden');
+        }
+      });
+
+      // Berikan tanda "menyala" dan centang pada tombol yang SESUAI dengan database
+      const activeId = buttonsMap[currentSession];
+      if (activeId) {
+        const activeBtn = document.getElementById(activeId);
+        if (activeBtn) {
+          activeBtn.classList.add('btn-is-active');
+          const icon = activeBtn.querySelector('.check-icon');
+          if (icon) icon.classList.remove('hidden');
+        }
+      }
+    }
+
+    async function loginAdmin() {
+      const p = document.getElementById('admin-password').value;
+      const errorHint = document.getElementById('admin-error-hint');
+      const btn = document.getElementById('btn-admin-login');
+      const spinner = document.getElementById('login-spinner');
+      if (!p) return alert("Isi password!");
+      
+      btn.disabled = true; 
+      document.getElementById('login-text').innerText = 'MEMVERIFIKASI...';
+      spinner.classList.remove('hidden'); 
+      errorHint.classList.add('hidden');
+      
+      try {
+        const res = await apiRequest('verifyAdmin', { password: p }, 'POST');
+        btn.disabled = false; 
+        spinner.classList.add('hidden'); 
+        document.getElementById('login-text').innerText = 'MASUK PANEL';
+        
+        if (res && res.isValid) {
+          savedAdminPassword = p;
+          document.getElementById('admin-login-area').classList.add('hidden');
+          document.getElementById('admin-control-area').classList.remove('hidden');
+          refreshStatus(); // Segera refresh status setelah login
+        } else {
+          errorHint.innerText = "Password Salah!"; 
+          errorHint.classList.remove('hidden');
+        }
+      } catch (e) {
+        btn.disabled = false; spinner.classList.add('hidden'); 
+        document.getElementById('login-text').innerText = 'MASUK PANEL';
+        alert("Gagal terhubung.");
+      }
+    }
+
+    async function updateSesiSimple(sessionName) {
+      document.getElementById('loader').classList.replace('hidden', 'flex');
+      const res = await apiRequest('updateSessionSimple', { 
+        newSession: sessionName, 
+        password: savedAdminPassword 
+      }, 'POST');
+      
+      document.getElementById('loader').classList.replace('flex', 'hidden');
+      const notif = document.getElementById('admin-notif');
+      
+      if (!res.error) {
+        notif.className = "text-center font-bold text-[10px] p-4 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-100 mt-4 animate__animated animate__fadeIn";
+        notif.innerHTML = `<i class="fas fa-check-circle mr-2"></i> ${res.message}`;
+        refreshStatus(); // Refresh tampilan tombol agar centang pindah
+      } else {
+        notif.className = "text-center font-bold text-[10px] p-4 rounded-2xl bg-red-50 text-red-700 border border-red-100 mt-4 animate__animated animate__shakeX";
+        notif.innerHTML = `<i class="fas fa-exclamation-triangle mr-2"></i> ${res.error}`;
+      }
+      
+      setTimeout(() => { notif.classList.add('animate__fadeOut'); }, 3000);
+      setTimeout(() => { notif.innerText = ''; notif.className = 'text-center font-bold text-[10px] p-4 rounded-2xl'; }, 3500);
+    }
+
+    async function submitForm(e) {
+      e.preventDefault();
+      document.getElementById('loader').classList.replace('hidden', 'flex');
+      const payload = {
+        nama: e.target.nama.value, whatsapp: e.target.whatsapp.value, jenjang: e.target.jenjang.value,
+        idNumber: e.target.idNumber.value, sekolah: e.target.sekolah.value,
+        pemateri: e.target.pemateri.value, materi: e.target.materi.value
+      };
+      lastSubmissionData = { ...payload, timestamp: new Date().toLocaleString('id-ID') };
+      const res = await apiRequest('submit', { payload }, 'POST');
+      document.getElementById('loader').classList.replace('flex', 'hidden');
+      if(!res.error) {
+        const qrContainer = document.getElementById('qrcode'); qrContainer.innerHTML = '';
+        new QRCode(qrContainer, { text: `VALID: ${payload.idNumber} | AGPAII`, width: 140, height: 140 });
+        showSection('success'); e.target.reset(); refreshStatus(); loadRecap();
+      } else { alert(res.error); }
+    }
+
+    function logoutAdmin() {
+      savedAdminPassword = '';
+      document.getElementById('admin-login-area').classList.remove('hidden');
+      document.getElementById('admin-control-area').classList.add('hidden');
+      document.getElementById('admin-password').value = '';
+    }
+
+    async function loadRecap() {
+      const data = await apiRequest('recap');
+      if (!data || data.error) return;
+      const body = document.getElementById('table-body');
+      body.innerHTML = data.rows.map(r => `
+        <tr class="hover:bg-emerald-50/50 transition-colors">
+          <td class="px-5 py-4 text-gray-400 text-[9px] font-medium">${new Date(r[0]).toLocaleTimeString('id-ID')} WIB</td>
+          <td class="px-5 py-4 text-emerald-900 font-bold uppercase text-[10px]">${r[1]}</td>
+          <td class="px-5 py-4 text-gray-600 font-medium text-[10px]">${r[4]}</td>
+        </tr>`).join('');
+    }
+
+    function updateChart(stats) {
+      const ctx = document.getElementById('jenjangChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      const labels = Object.keys(stats);
+      if (labels.length === 0) return;
+      chartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels: labels, datasets: [{ data: Object.values(stats), backgroundColor: ['#059669', '#fbbf24', '#0ea5e9', '#f43f5e'], borderWidth: 0, borderRadius: 15 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '80%', plugins: { legend: { position: 'bottom', labels: { font: { weight: '800', size: 9 } } } } }
+      });
+    }
+
+    function showSection(id) {
+      ['form', 'recap', 'admin', 'success'].forEach(s => {
+        const el = document.getElementById('sec-'+s);
+        if (el) el.classList.add('hidden');
+      });
+      document.getElementById('sec-'+id).classList.remove('hidden');
+      document.getElementById('main-tabs').classList.toggle('hidden', id === 'success');
+      if (id !== 'success') {
+        ['form', 'recap', 'admin'].forEach(t => {
+          const b = document.getElementById('tab-'+t);
+          if (b) {
+            b.classList.toggle('btn-active', t === id);
+            b.classList.toggle('text-gray-400', t !== id);
+          }
+        });
+      }
+      if (id === 'recap') loadRecap();
+      if (id === 'admin' && savedAdminPassword) refreshStatus();
+    }
+
+    function downloadPDF() {
+      if(!lastSubmissionData) return;
+      const { jsPDF } = window.jspdf; const doc = new jsPDF(); const d = lastSubmissionData;
+      doc.setFillColor(6, 95, 70); doc.rect(0, 0, 210, 40, 'F');
+      doc.setTextColor(255, 255, 255); doc.setFontSize(18); doc.text("BUKTI KEHADIRAN WEBINAR AGPAII", 105, 18, { align: "center" });
+      doc.setTextColor(30, 41, 59); doc.setFontSize(12); doc.text("DATA PESERTA:", 20, 55);
+      const fields = [["Nama", d.nama], ["WA", d.whatsapp], ["ID", d.idNumber], ["Sekolah", d.sekolah], ["Jenjang", d.jenjang], ["Waktu", d.timestamp]];
+      fields.forEach((f, i) => { doc.text(`${f[0]}: ${f[1]}`, 20, 65 + (i * 10)); });
+      const qrImg = document.getElementById('qrcode').querySelector('img');
+      if (qrImg) doc.addImage(qrImg.src, 'PNG', 80, 140, 50, 50);
+      doc.save(`Presensi_${d.nama.replace(/\s/g, '_')}.pdf`);
+    }
+  </script>
+</body>
+</html>
